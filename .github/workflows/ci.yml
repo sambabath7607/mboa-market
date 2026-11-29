@@ -38,4 +38,4 @@ jobs:
           sed -i "s|^DOSSIER_SAUVEGARDE=.*|DOSSIER_SAUVEGARDE=${RUNNER_TEMP}/sauvegarde|" .env
 
       - name: vérifier que compose.yaml est valide
-        run: docker compose config --quie
+        run: docker compose config --quiet
