@@ -1,9 +1,11 @@
 name: ci
+
 on:
   pull_request:
   push:
     branches: [ main ]
-  permission: {}
+
+permissions: {}
 
 jobs:
   test:
@@ -15,23 +17,25 @@ jobs:
 
     steps:
       - name: clone the code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c1812
+        uses: actions/checkout@v5   # ou le SHA complet de 40 caractères
         with:
           persist-credentials: false
-      - name: no secrete in this repo
-        run:
-          if git ls-files | grep -E '(^|/)\.env$|\.sql\ .* /\.pem$/\
-          echo "des secrets ont ete trouve dans le repo, merci d
-          exit 1
 
+      - name: no secret in this repo
+        run: |
+          if git ls-files | grep -qE '(^|/)\.env$|\.sql$|\.pem$'; then
+            echo "Des secrets ont été trouvés dans le dépôt, merci de les retirer."
+            exit 1
           fi
+
       - name: un .env de test
-        run:
-         cp .env. example .env
-         sed -i 's/^POSTGRES_PASSWORD=.* /POSTGRES_PASSWORD=$(op
-         sed -i 's/^REDIS_PASSWORD=.* /REDIS_PASSWORD=$(openss1
-         sed -i 's/^MBOA_JETON=.* /MBOA_JETON=$(openssl rand -ba
-         sed -i 's/^DOMAINE =.* /DOMAINE=localhost/' .env
-         sed -i 's/^DOSSIER_SAUVEGARDE=.* /DOSSIER_SAUVEGARDE=$R
-      - name: verifier que compose.yaml est valide
-        run: docker compose config -- quiet
+        run: |
+          cp .env.example .env
+          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
+          sed -i "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 16)|" .env
+          sed -i "s|^MBOA_JETON=.*|MBOA_JETON=$(openssl rand -hex 32)|" .env
+          sed -i "s|^DOMAINE=.*|DOMAINE=localhost|" .env
+          sed -i "s|^DOSSIER_SAUVEGARDE=.*|DOSSIER_SAUVEGARDE=${RUNNER_TEMP}/sauvegarde|" .env
+
+      - name: vérifier que compose.yaml est valide
+        run: docker compose config --quie
