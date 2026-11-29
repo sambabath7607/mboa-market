@@ -15,8 +15,8 @@
 #   sudo docker compose logs -f <service>    le journal d'un service
 # Le guide, étape par étape : less /srv/mboamarket/tickets/projet2.md (et le support PDF).
 name: mboa-market
+
 services:
-  # Étape 2 (P2-02) : la base et Redis
   db:
     image: postgres:18-alpine
     environment:
@@ -55,7 +55,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # Étape 3 (P2-03) : l'API (+ ses labels, étape 5)
   backend:
     build: ./backend
     image: mboa-api:3.0
@@ -76,7 +75,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.api.rule=Host(`${DOMAINE}`) && PathPrefix(`/api`)
-      - traefik.http.routers.api.entrypoints=websecure
+      #- traefik.http.routers.api.entrypoints=websecure
       - traefik.http.routers.api.middlewares=sans-prefixe-api,limite-api
       - traefik.http.middlewares.sans-prefixe-api.stripprefix.prefixes=/api
       - traefik.http.middlewares.limite-api.ratelimit.average=20
@@ -84,7 +83,6 @@ services:
       - traefik.http.services.api.loadbalancer.server.port=8000
     restart: unless-stopped
 
-  # Étape 4 (P2-04) : le site (+ ses labels, étape 5)
   frontend:
     build: ./frontend
     image: mboa-frontend:1.0
@@ -92,17 +90,17 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.site.rule=Host(`${DOMAINE:?il manque DOMAINE dans .env}`)
-      - traefik.http.routers.site.entrypoints=websecure
+      # - traefik.http.routers.site.entrypoints=websecure
       - traefik.http.services.site.loadbalancer.server.port=80
     restart: unless-stopped
 
-  # Étape 5 (P2-05) : Traefik, la seule porte
+
   traefik:
     image: traefik:v3.7
     command:
       - --entrypoints.web.address=:80
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure
-      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      #- --entrypoints.web.http.redirections.entrypoint.to=websecure
+      #- --entrypoints.web.http.redirections.entrypoint.scheme=https
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.tls.certresolver=letsencrypt
       - --global.aliasheadersstrategy=delete
@@ -130,7 +128,6 @@ services:
       retries: 3
     restart: unless-stopped
 
-  # Étape 6 (P2-06) : la sauvegarde chaque minute
   sauvegarde:
     build: ./sauvegarde
     image: mboa-sauvegarde:1.0
@@ -151,8 +148,6 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-
-
 networks:
   front:
   back:
@@ -161,10 +156,6 @@ networks:
 volumes:
   pgdata:
   redisdata:
-
-
-
-
   # À FAIRE (étape 2) : db, puis redis.
 
   # À FAIRE (étape 3) : backend.
