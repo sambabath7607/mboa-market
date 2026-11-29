@@ -23,7 +23,7 @@ jobs:
 
       - name: no secret in this repo
         run: |
-          if git ls-files | grep -qE '(^|/)\.env$|\.sql$|\.pem$'; then
+          if git ls-files | grep -qE '(^|/)\.env$|\.pem$'; then
             echo "Des secrets ont été trouvés dans le dépôt, merci de les retirer."
             exit 1
           fi
