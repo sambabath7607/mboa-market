@@ -31,6 +31,7 @@ jobs:
     env:
       MBOA_VERSION: v1.0.${{ github.run_number }}
       ACTOR: ${{ github.actor }}
+      PROPRIO: ${{github.repository_owner}}
       REPOSITORY: ${{ github.repository }}
     steps:
       - name: cloner le code

@@ -58,7 +58,7 @@ services:
   # Étape 3 (P2-03) : l'API (+ ses labels, étape 5)
   backend:
     build: ./backend
-    image: mboa-api:3.0
+    image: ghcr.io/${PROPRIO}/mboa-api:${MBOA_VERSION}
     environment:
       MBOA_DB_HOST: db
       POSTGRES_DB: ${POSTGRES_DB}
@@ -87,7 +87,7 @@ services:
   # Étape 4 (P2-04) : le site (+ ses labels, étape 5)
   frontend:
     build: ./frontend
-    image: mboa-frontend:1.0
+    image: ghcr.io/${PROPRIO}/mboa-frontend:${MBOA_VERSION}
     networks: [front]
     labels:
       - traefik.enable=true
@@ -133,7 +133,7 @@ services:
   # Étape 6 (P2-06) : la sauvegarde chaque minute
   sauvegarde:
     build: ./sauvegarde
-    image: mboa-sauvegarde:1.0
+    image:  ghcr.io/${PROPRIO}/mboa-sauvegarde:${MBOA_VERSION}
     environment:
       PGHOST: db
       PGDATABASE: ${POSTGRES_DB}
