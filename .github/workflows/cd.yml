@@ -47,8 +47,8 @@ jobs:
         run: | 
           cp .env.exemple .env 
           # Recuperer les variable au niveau Secrets du repo (Settings / Secrets and variables / Actions)
-          docker compose -f compose.prod.yml build backend frontend sauvegarde
-          docker compose -f compose.prod.yml push backend frontend sauvegarde
+          docker compose -f compose.prod.yaml build backend frontend sauvegarde
+          docker compose -f compose.prod.yaml push backend frontend sauvegarde
     
 
   release:
