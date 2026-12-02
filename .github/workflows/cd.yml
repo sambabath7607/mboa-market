@@ -4,7 +4,7 @@ name: livraison continue
 
 on:
   push:
-    branches :  [maim]
+    branches :  [main]
 
     #tags: ["v[0-9]+.[0-9]+.[0-9]+"]  # only run on tags like v1.2.3
 
