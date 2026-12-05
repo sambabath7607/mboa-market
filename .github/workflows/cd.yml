@@ -5,7 +5,6 @@ name: livraison continue
 on:
   push:
     branches :  [main]
-
     #tags: ["v[0-9]+.[0-9]+.[0-9]+"]  # only run on tags like v1.2.3
 
 permissions: {}
@@ -17,9 +16,9 @@ concurrency:
 jobs:
 #   tests:
 #     name: run tests
-#     uses: /.github/workflows/ci.yml
-#     permissions:
-#       contents: read
+  ##     uses: /.github/workflows/ci.yml
+  ##     permissions:
+  ##       contents: read
 
   images:
     name: build images
@@ -74,3 +73,46 @@ jobs:
             echo "creer la release $VERSION"
             gh release create $VERSION --repo $GH_REPO --title "Release $VERSION" 
           fi
+  deploiement :
+    name:  "Deploiement sur ma VM"
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name : config ssh
+        env:
+          CLE : ${{secrets.SSH_CLE_PRIVATE}}
+          HOSTS_CONNU : ${{vars.KNOWN_HOSTS}}
+        run : |
+          if [ -z  $"CLE" ] ||  [  $"HOSTS_CONNU" = "" ] ; then 
+              echo "la cle n existe pas ou la HOSTS_CONNU n existe pas "
+              exit 1
+          fi
+      - name : "la creation du dossier ssh "
+        run : | 
+            mkdir -p ~/.ssh 
+            chmod 700 ~/.ssh
+            printf   "%s\n"  $"CLE"  > ~/.ssh/deploiement 
+            chmod 600 ~/.ssh/deploiement
+            printf   "%s\n"  $"HOSTS_CONNU"  > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+      - name : connexion a la machine VM
+        env:
+          USER_VM : ${{vars.SERVER_USER}}
+          VM_ADDRESS : ${{vars.SERVER_ADDRESS}}
+        run: |
+          ssh -i ~/.ssh/deploiement  $USER_VM@$VM_ADDRESS \
+          "cd ~/mboa-market \
+          docker compose -f compose.prod.yaml  pull \
+          docker compose -f compose.prod.yaml up -d  "
+                    
+          
+
+
+
+
+
+
+
+
+
