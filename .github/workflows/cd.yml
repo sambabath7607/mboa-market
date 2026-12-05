@@ -84,11 +84,15 @@ jobs:
           CLE : ${{secrets.SSH_CLE_PRIVATE}}
           HOSTS_CONNU : ${{vars.KNOWN_HOSTS}}
         run : |
-          if [ -z  $"CLE" ] ||  [  $"HOSTS_CONNU" = "" ] ; then 
+          if [ -z  "$CLE" ] ||  [  "$HOSTS_CONNU" = "" ] ; then 
               echo "la cle n existe pas ou la HOSTS_CONNU n existe pas "
               exit 1
           fi
       - name : "la creation du dossier ssh "
+        env:
+          CLE: ${{secrets.SSH_CLE_PRIVATE}}
+          HOSTS_CONNU: ${{vars.KNOWN_HOSTS}}
+
         run : | 
             mkdir -p ~/.ssh 
             chmod 700 ~/.ssh
@@ -102,8 +106,9 @@ jobs:
           VM_ADDRESS : ${{vars.SERVER_ADDRESS}}
         run: |
           ssh -i ~/.ssh/deploiement  $USER_VM@$VM_ADDRESS \
-          "cd ~/mboa-market \
-          docker compose -f compose.prod.yaml  pull \
+          "cd ~/mboa-market && \
+          git pull && \
+          docker compose -f compose.prod.yaml  pull && \ 
           docker compose -f compose.prod.yaml up -d  "
                     
           
