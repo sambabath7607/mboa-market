@@ -85,7 +85,7 @@ jobs:
           HOSTS_CONNU : ${{vars.KNOWN_HOSTS}}
         run : |
           if [ -z  "$CLE" ] ||  [  "$HOSTS_CONNU" = "" ] ; then 
-              echo "la cle n existe pas ou la HOSTS_CONNU n existe pas "
+              echo "la cle n existe ${#"$CLE"} pas ou la ${"#HOSTS_CONNU"} n existe pas "
               exit 1
           fi
       - name : "la creation du dossier ssh "
