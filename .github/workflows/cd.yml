@@ -29,8 +29,9 @@ jobs:
       packages: write
     env:
       MBOA_VERSION: v1.0.${{ github.run_number }}
-      ACTOR: ${{ github.actor }}
+
       PROPRIO: ${{github.repository_owner}}
+      ACTOR: ${{ github.actor }}
       REPOSITORY: ${{ github.repository }}
     steps:
       - name: cloner le code
@@ -94,6 +95,8 @@ jobs:
           CLE: ${{secrets.SSH_CLE_PRIVATE}}
           HOSTS_CONNU: ${{vars.KNOWN_HOSTS}}
 
+
+
         run : | 
             mkdir -p ~/.ssh 
             chmod 700 ~/.ssh
@@ -101,16 +104,19 @@ jobs:
             chmod 600 ~/.ssh/deploiement
             printf   "%s\n"  "$HOSTS_CONNU"  > ~/.ssh/known_hosts
             chmod 600 ~/.ssh/known_hosts
-      - name : connexion a la machine VM
+
+      - name : "connexion a la machine VM"
         env:
           USER_VM : ${{vars.SERVER_USER}}
           VM_ADDRESS : ${{vars.SERVER_ADDRESS}}
+          MBOA_VERSION: v1.0.${{ github.run_number }}
+          PROPRIO: ${{github.repository_owner}}
         run: |
           ssh -i ~/.ssh/deploiement  $USER_VM@$VM_ADDRESS \
           "cd ~/mboa-market && \
           git pull && \
-          docker compose -f compose.prod.yaml  pull && \ 
-          docker compose -f compose.prod.yaml up -d  "
+          PROPRIO=$PROPRIO MBOA_VERSION=$MBOA_VERSION docker compose -f compose.prod.yaml  pull && \ 
+          PROPRIO=$PROPRIO MBOA_VERSION=$MBOA_VERSION docker compose -f compose.prod.yaml up -d  "
                     
           
 
