@@ -97,9 +97,9 @@ jobs:
         run : | 
             mkdir -p ~/.ssh 
             chmod 700 ~/.ssh
-            printf   "%s\n"  $"CLE"  > ~/.ssh/deploiement 
+            printf   "%s\n"  "$CLE"  > ~/.ssh/deploiement 
             chmod 600 ~/.ssh/deploiement
-            printf   "%s\n"  $"HOSTS_CONNU"  > ~/.ssh/known_hosts
+            printf   "%s\n"  "$HOSTS_CONNU"  > ~/.ssh/known_hosts
             chmod 600 ~/.ssh/known_hosts
       - name : connexion a la machine VM
         env:
