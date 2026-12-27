@@ -130,6 +130,7 @@ services:
       retries: 3
     restart: unless-stopped
 
+
   # Étape 6 (P2-06) : la sauvegarde chaque minute
   sauvegarde:
     build: ./sauvegarde
